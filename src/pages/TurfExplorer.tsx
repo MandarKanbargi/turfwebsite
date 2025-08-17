@@ -34,11 +34,11 @@ interface Turf {
   images?: string[];
 }
 
-interface ApiResponse {
-  data: {
-    turfs: Turf[];
-  };
-}
+// interface ApiResponse {
+//   data: {
+//     turfs: Turf[];
+//   };
+// }
 
 const TurfExplorer = () => {
   const [turfsData, setTurfsData] = useState<Turf[]>([]);
@@ -58,7 +58,7 @@ const TurfExplorer = () => {
   const [selectedAmenity, setSelectedAmenity] = useState<string>("Amenities");
   const [selectedRating, setSelectedRating] = useState<string>("Ratings");
 
-  const BASE_API_URL = "https://temp-backend-production-5e2e.up.railway.app";
+  const BASE_API_URL = "https://play-arena-app-production.up.railway.app";
 
   // Initial data fetch
   useEffect(() => {
@@ -66,13 +66,11 @@ const TurfExplorer = () => {
       setIsLoading(true);
       setSearchError("");
 
-      console.log(
-        "Fetching initial data from:",
-        `${BASE_API_URL}/api/v1/turfs`
-      );
+      const apiUrl = `${BASE_API_URL}/v1/turfs/search`;
+      console.log("Fetching initial data from:", apiUrl);
 
       try {
-        const res = await axios.get(`${BASE_API_URL}/api/v1/turfs`, {
+        const res = await axios.get(apiUrl, {
           timeout: 10000, // 10 second timeout
           headers: {
             Accept: "application/json",
@@ -105,18 +103,15 @@ const TurfExplorer = () => {
 
         if (axios.isAxiosError(error)) {
           if (error.response) {
-            // Server responded with error status
             setSearchError(
               `Server error: ${error.response.status} - ${error.response.statusText}`
             );
             console.log("Error response data:", error.response.data);
           } else if (error.request) {
-            // Request was made but no response received
             setSearchError(
               "Network error: Unable to reach the server. Please check your connection."
             );
           } else {
-            // Something else happened
             setSearchError(`Request error: ${error.message}`);
           }
         } else {
@@ -150,7 +145,7 @@ const TurfExplorer = () => {
         setSearchError("");
 
         try {
-          const res = await axios.get(`${BASE_API_URL}/api/v1/turfs`, {
+          const res = await axios.get(`${BASE_API_URL}/v1/turfs/search`, {
             timeout: 10000,
             headers: {
               Accept: "application/json",
@@ -174,7 +169,17 @@ const TurfExplorer = () => {
           setTurfsData(turfs);
         } catch (error) {
           console.error("Error fetching all turfs:", error);
-          setSearchError("Failed to load turfs. Please try again.");
+          if (axios.isAxiosError(error)) {
+            if (error.response) {
+              setSearchError(`Server error: ${error.response.status}`);
+            } else if (error.request) {
+              setSearchError("Network error: Unable to reach the server.");
+            } else {
+              setSearchError(`Request error: ${error.message}`);
+            }
+          } else {
+            setSearchError("An unexpected error occurred.");
+          }
           setTurfsData([]);
         } finally {
           setIsLoading(false);
@@ -187,7 +192,7 @@ const TurfExplorer = () => {
       setSearchError("");
 
       try {
-        const searchUrl = `${BASE_API_URL}/api/v1/turfs?search=${encodeURIComponent(
+        const searchUrl = `${BASE_API_URL}/v1/turfs/search?q=${encodeURIComponent(
           debouncedSearchQuery
         )}`;
         console.log("Searching with URL:", searchUrl);
@@ -216,14 +221,28 @@ const TurfExplorer = () => {
         setTurfsData(turfs);
       } catch (error) {
         console.error("Error searching turfs:", error);
-        setSearchError("Search failed. Please try again.");
+        if (axios.isAxiosError(error)) {
+          if (error.response) {
+            setSearchError(`Search failed: ${error.response.status} error`);
+          } else if (error.request) {
+            setSearchError("Network error: Unable to reach the server.");
+          } else {
+            setSearchError(`Search error: ${error.message}`);
+          }
+        } else {
+          setSearchError("Search failed. Please try again.");
+        }
         setTurfsData([]);
       } finally {
         setIsLoading(false);
       }
     }
 
-    performSearch();
+    performSearch().catch((error) => {
+      console.error("Unexpected error in performSearch:", error);
+      setSearchError("An unexpected error occurred during search.");
+      setIsLoading(false);
+    });
   }, [debouncedSearchQuery]);
 
   // Client-side filtering for amenities and ratings (since backend only handles search)
@@ -355,41 +374,43 @@ const TurfExplorer = () => {
       {/* Top Navbar */}
       <div className="bg-white shadow-sm px-4 py-4 sticky top-0 z-10">
         <div className="flex items-center justify-between">
-          <div className="flex-1"></div>
-
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-[#00796B] rounded-full flex items-center justify-center">
-              <span className="text-white text-xs font-bold">PA</span>
+          {isSearchOpen ? (
+            <div className="w-full flex items-center relative">
+              <input
+                type="text"
+                placeholder="Search turfs..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-4 pr-12 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#00796B] focus:border-transparent"
+                autoFocus
+              />
+              <button
+                onClick={closeSearch}
+                className="absolute right-3 text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <h1 className="text-xl font-bold text-gray-800">The Play Arena</h1>
-          </div>
+          ) : (
+            <>
+              <div className="flex-1"></div>
 
-          <div className="flex-1 flex justify-end items-center space-x-2">
-            {/* Search Input (conditionally rendered) */}
-            {isSearchOpen && (
-              <div className="relative mr-2 flex-1 max-w-xs w-35">
-                <input
-                  type="text"
-                  placeholder="Search turfs..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-4 pr-8 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#00796B] focus:border-transparent"
-                  autoFocus
-                />
-                <button
-                  onClick={closeSearch}
-                  className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  <X className="w-4 h-4" />
+              <div className="flex items-center space-x-2">
+                <div className="w-8 h-8 bg-[#00796B] rounded-full flex items-center justify-center">
+                  <span className="text-white text-xs font-bold">PA</span>
+                </div>
+                <h1 className="text-xl font-bold text-gray-800">
+                  The Play Arena
+                </h1>
+              </div>
+
+              <div className="flex-1 flex justify-end items-center space-x-2">
+                <button onClick={toggleSearch} className="p-1">
+                  <Search className="w-6 h-6 text-gray-600 hover:text-gray-800 transition-colors" />
                 </button>
               </div>
-            )}
-
-            {/* Search Icon */}
-            <button onClick={toggleSearch} className="p-1">
-              <Search className="w-6 h-6 text-gray-600 hover:text-gray-800 transition-colors" />
-            </button>
-          </div>
+            </>
+          )}
         </div>
       </div>
 

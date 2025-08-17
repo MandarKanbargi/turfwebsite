@@ -32,7 +32,6 @@ import TermsConditions from "./pages/TermsConditions";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Dashboard from "./pages/Dasboard";
 import UserBookingDetails from "./pages/UserBookings";
-import AddTurf from "./pages/AddTurf";
 import BookingsManagement from "./pages/TurfBookingsManage";
 
 export const router = createBrowserRouter([
@@ -102,7 +101,6 @@ export const router = createBrowserRouter([
       { path: "privacy-policy", Component: PrivacyPolicy },
       { path: "dashboard", Component: Dashboard },
       { path: "user-bookings", Component: UserBookingDetails },
-      { path: "add-turf", Component: AddTurf },
       { path: "turf-bookings", Component: BookingsManagement },
     ],
   },

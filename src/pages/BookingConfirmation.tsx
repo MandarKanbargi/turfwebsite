@@ -10,7 +10,6 @@ import {
   Text,
   View,
   StyleSheet,
-  PDFDownloadLink,
   pdf,
 } from "@react-pdf/renderer";
 
@@ -627,7 +626,7 @@ const BookingConfirmed = () => {
 
           {/* Booking Summary Card - Show if data is available */}
           {bookingData && (
-            <div className="mt-6 bg-white rounded-lg shadow-lg p-2 w-full ">
+            <div className="mt-6 bg-white rounded-lg shadow-lg p-5 w-full ">
               <h3 className="text-lg font-semibold  text-left text-gray-800 mb-4">
                 <u>Booking Details:</u>
               </h3>

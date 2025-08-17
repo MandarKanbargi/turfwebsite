@@ -5,9 +5,7 @@ import { useState, useEffect } from "react";
 import {
   X,
   MapPin,
-  Phone,
   Loader2,
-  Mail,
   Clock,
   Users,
   Instagram,
@@ -24,35 +22,28 @@ import {
   Home,
 } from "lucide-react";
 
-// Pricing Shift Interface
 interface PricingShift {
   id?: string;
   shiftName: string;
-  startTime: number; // in minutes from midnight
-  endTime: number; // in minutes from midnight
+  startTime: number;
+  endTime: number;
   pricePerSlot: string;
   isActive: boolean;
 }
 
-// Social Media Links Interface
 interface SocialMediaLinks {
   instagram: string;
 }
 
-// Updated Turf Interface to match your addturf form
 interface Turf {
   id: string;
   name: string;
   address: string;
   description: string;
-  latitude: number;
-  longitude: number;
-  email: string;
-  phone: string;
   slotDurationMinutes: number;
   capacity: number;
-  operatingStartTime: number; // in minutes from midnight
-  operatingEndTime: number; // in minutes from midnight
+  operatingStartTime: number;
+  operatingEndTime: number;
   pricingShifts: PricingShift[];
   amenities: string[];
   socialMediaLinks: SocialMediaLinks;
@@ -67,7 +58,7 @@ interface UpdateTurfModalProps {
   onUpdate: (updatedTurf: Turf) => void;
 }
 
-// Available amenities matching your addturf form
+// Available amenities
 const availableAmenities = [
   { id: "wifi", label: "Wi-Fi", icon: Wifi },
   { id: "parking", label: "Parking", icon: Car },
@@ -82,31 +73,6 @@ const availableAmenities = [
   { id: "locker-room", label: "Locker Room", icon: Home },
 ];
 
-// Default pricing shifts
-const defaultPricingShifts: PricingShift[] = [
-  {
-    shiftName: "morning",
-    startTime: 360, // 6:00 AM
-    endTime: 660, // 11:00 AM
-    pricePerSlot: "150.0",
-    isActive: true,
-  },
-  {
-    shiftName: "afternoon",
-    startTime: 660, // 11:00 AM
-    endTime: 1020, // 5:00 PM
-    pricePerSlot: "200.0",
-    isActive: true,
-  },
-  {
-    shiftName: "evening",
-    startTime: 1020, // 5:00 PM
-    endTime: 1440, // 12:00 AM
-    pricePerSlot: "300.0",
-    isActive: true,
-  },
-];
-
 const UpdateTurfModal = ({
   isOpen,
   onClose,
@@ -117,15 +83,11 @@ const UpdateTurfModal = ({
     name: "",
     address: "",
     description: "",
-    latitude: "",
-    longitude: "",
-    email: "",
-    phone: "",
     slotDurationMinutes: 60,
     capacity: 14,
-    operatingStartTime: 360, // 6:00 AM in minutes
-    operatingEndTime: 1440, // 12:00 AM in minutes
-    pricingShifts: defaultPricingShifts,
+    operatingStartTime: 0,
+    operatingEndTime: 0,
+    pricingShifts: [] as PricingShift[],
     amenities: [] as string[],
     socialMediaLinks: {
       instagram: "",
@@ -137,45 +99,23 @@ const UpdateTurfModal = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Helper functions for time conversion
-  const minutesToTime = (minutes: number): string => {
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return `${hours.toString().padStart(2, "0")}:${mins
-      .toString()
-      .padStart(2, "0")}`;
-  };
-
-  const timeToMinutes = (time: string): number => {
-    const [hours, minutes] = time.split(":").map(Number);
-    return hours * 60 + minutes;
-  };
-
-  // Prefill form when turf data changes
   useEffect(() => {
     if (turf) {
       setFormData({
         name: turf.name || "",
         address: turf.address || "",
         description: turf.description || "",
-        latitude: turf.latitude?.toString() || "",
-        longitude: turf.longitude?.toString() || "",
-        email: turf.email || "",
-        phone: turf.phone?.toString() || "",
         slotDurationMinutes: turf.slotDurationMinutes || 60,
         capacity: turf.capacity || 14,
-        operatingStartTime: turf.operatingStartTime || 360,
-        operatingEndTime: turf.operatingEndTime || 1440,
-        pricingShifts:
-          turf.pricingShifts?.length > 0
-            ? turf.pricingShifts
-            : defaultPricingShifts,
+        operatingStartTime: turf.operatingStartTime || 0,
+        operatingEndTime: turf.operatingEndTime || 0,
+        pricingShifts: turf.pricingShifts || [],
         amenities: turf.amenities || [],
         socialMediaLinks: {
           instagram: turf.socialMediaLinks?.instagram || "",
         },
         isVerified: turf.isVerified || false,
-        isActive: turf.isActive !== undefined ? turf.isActive : true,
+        isActive: turf.isActive || true,
       });
       setError(null);
     }
@@ -192,19 +132,6 @@ const UpdateTurfModal = ({
     setFormData((prev) => ({
       ...prev,
       [field]: value,
-    }));
-  };
-
-  const handlePricingShiftChange = (
-    index: number,
-    field: string,
-    value: any
-  ) => {
-    setFormData((prev) => ({
-      ...prev,
-      pricingShifts: prev.pricingShifts.map((shift, i) =>
-        i === index ? { ...shift, [field]: value } : shift
-      ),
     }));
   };
 
@@ -227,31 +154,12 @@ const UpdateTurfModal = ({
     }));
   };
 
-  // Form validation function
   const validateForm = () => {
     const errors: string[] = [];
 
     if (!formData.name.trim()) errors.push("Turf name is required.");
     if (!formData.address.trim()) errors.push("Address is required.");
     if (!formData.description.trim()) errors.push("Description is required.");
-    if (!formData.email.trim()) {
-      errors.push("Email is required.");
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      errors.push("Invalid email format.");
-    }
-    if (!formData.phone.trim()) {
-      errors.push("Phone number is required.");
-    } else if (!/^\d{10,15}$/.test(formData.phone.replace(/\D/g, ""))) {
-      errors.push("Phone number must be 10-15 digits.");
-    }
-
-    // Validate coordinates
-    if (!formData.latitude || isNaN(Number(formData.latitude))) {
-      errors.push("Valid latitude is required.");
-    }
-    if (!formData.longitude || isNaN(Number(formData.longitude))) {
-      errors.push("Valid longitude is required.");
-    }
 
     // Validate slot duration and capacity
     if (!formData.slotDurationMinutes || formData.slotDurationMinutes <= 0) {
@@ -262,24 +170,12 @@ const UpdateTurfModal = ({
     }
 
     // Validate operating hours
-    if (formData.operatingStartTime >= formData.operatingEndTime) {
-      errors.push("Operating start time must be before end time.");
+    if (!formData.operatingStartTime || formData.operatingStartTime < 0) {
+      errors.push("Operating start time must be greater than or equal to 0.");
     }
-
-    // Validate active pricing shifts
-    const activeShifts = formData.pricingShifts.filter(
-      (shift) => shift.isActive
-    );
-    activeShifts.forEach((shift) => {
-      if (shift.startTime >= shift.endTime) {
-        errors.push(
-          `${shift.shiftName} shift: start time must be before end time.`
-        );
-      }
-      if (!shift.pricePerSlot || isNaN(Number(shift.pricePerSlot))) {
-        errors.push(`${shift.shiftName} shift: valid price is required.`);
-      }
-    });
+    if (!formData.operatingEndTime || formData.operatingEndTime > 24) {
+      errors.push("Operating end time must be less than or equal to 24.");
+    }
 
     return errors;
   };
@@ -302,31 +198,25 @@ const UpdateTurfModal = ({
     setError(null);
 
     try {
-      // Prepare request body with proper type conversions
       const requestBody = {
         name: formData.name.trim(),
         address: formData.address.trim(),
         description: formData.description.trim(),
-        latitude: formData.latitude,
-        longitude: formData.longitude,
-        email: formData.email.trim(),
-        phone: formData.phone.replace(/\D/g, ""),
-        slotDurationMinutes: formData.slotDurationMinutes,
-        capacity: formData.capacity,
-        operatingStartTime: formData.operatingStartTime,
-        operatingEndTime: formData.operatingEndTime,
-        pricingShifts: formData.pricingShifts.filter((shift) => shift.isActive),
+        slotDurationMinutes: Number(formData.slotDurationMinutes),
+        capacity: Number(formData.capacity),
+        operatingStartTime: Number(formData.operatingStartTime),
+        operatingEndTime: Number(formData.operatingEndTime),
+        pricingShifts: formData.pricingShifts,
         amenities: formData.amenities,
         socialMediaLinks: formData.socialMediaLinks,
         isVerified: formData.isVerified,
         isActive: formData.isActive,
       };
 
-      console.log("Updating turf with ID:", turf.id);
-      console.log("Final Request body:", requestBody);
+      console.log("[v0] Submitting turf update:", requestBody);
 
       const response = await fetch(
-        `https://temp-backend-production-5e2e.up.railway.app/api/v1/turfs/${turf.id}`,
+        `https://play-arena-app-production.up.railway.app/v1/turfs/${turf.id}`,
         {
           method: "PUT",
           headers: {
@@ -337,10 +227,14 @@ const UpdateTurfModal = ({
         }
       );
 
+      console.log("[v0] Response status:", response.status);
+
       if (!response.ok) {
         let errorMessage = "Failed to update turf.";
         try {
           const errorData = await response.json();
+          console.log("[v0] Error response:", errorData);
+
           if (errorData && errorData.error && errorData.error.message) {
             try {
               const zodErrors = JSON.parse(errorData.error.message);
@@ -360,28 +254,23 @@ const UpdateTurfModal = ({
             errorMessage = errorData.message;
           }
         } catch (jsonError) {
-          console.error("Failed to parse error response JSON:", jsonError);
+          console.error("[v0] Failed to parse error response JSON:", jsonError);
         }
         throw new Error(errorMessage);
       }
 
       const responseData = await response.json();
-      console.log("Update response:", responseData);
+      console.log("[v0] Update successful:", responseData);
 
-      // Update the turf object for the parent component
       const updatedTurf: Turf = {
         ...turf,
         name: formData.name.trim(),
         address: formData.address.trim(),
         description: formData.description.trim(),
-        latitude: Number.parseFloat(formData.latitude),
-        longitude: Number.parseFloat(formData.longitude),
-        email: formData.email.trim(),
-        phone: formData.phone.replace(/\D/g, ""),
-        slotDurationMinutes: formData.slotDurationMinutes,
-        capacity: formData.capacity,
-        operatingStartTime: formData.operatingStartTime,
-        operatingEndTime: formData.operatingEndTime,
+        slotDurationMinutes: Number(formData.slotDurationMinutes),
+        capacity: Number(formData.capacity),
+        operatingStartTime: Number(formData.operatingStartTime),
+        operatingEndTime: Number(formData.operatingEndTime),
         pricingShifts: formData.pricingShifts,
         amenities: formData.amenities,
         socialMediaLinks: formData.socialMediaLinks,
@@ -391,9 +280,9 @@ const UpdateTurfModal = ({
 
       onUpdate(updatedTurf);
       onClose();
-      console.log("Turf updated successfully:", updatedTurf);
+      console.log("[v0] Turf updated successfully:", updatedTurf);
     } catch (error) {
-      console.error("Failed to update turf:", error);
+      console.error("[v0] Failed to update turf:", error);
       if (error instanceof TypeError && error.message.includes("fetch")) {
         setError("Network error. Please check your internet connection.");
       } else if (error instanceof Error) {
@@ -412,15 +301,10 @@ const UpdateTurfModal = ({
       return;
     }
 
-    // Check for changes in all fields
     const hasChanges =
       formData.name !== turf.name ||
       formData.address !== turf.address ||
       formData.description !== turf.description ||
-      formData.latitude !== turf.latitude.toString() ||
-      formData.longitude !== turf.longitude.toString() ||
-      formData.email !== turf.email ||
-      formData.phone !== turf.phone.toString() ||
       formData.slotDurationMinutes !== turf.slotDurationMinutes ||
       formData.capacity !== turf.capacity ||
       formData.operatingStartTime !== turf.operatingStartTime ||
@@ -447,7 +331,7 @@ const UpdateTurfModal = ({
 
   return (
     <div className="fixed inset-0 bg-white bg-opacity-50 flex items-center justify-center z-50 p-2">
-      <div className="bg-white rounded-lg shadow-xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 sticky top-0 bg-white z-10">
           <div>
@@ -464,7 +348,7 @@ const UpdateTurfModal = ({
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-2 space-y-6">
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {error && (
             <div className="p-4 bg-red-50 border border-red-200 rounded-md">
               <p className="text-red-700 text-sm">{error}</p>
@@ -472,7 +356,7 @@ const UpdateTurfModal = ({
           )}
 
           {/* Basic Information */}
-          <div className="bg-gray-50 rounded-lg p-4">
+          <div className="bg-gray-50 rounded-lg p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
               Basic Information
             </h3>
@@ -493,27 +377,6 @@ const UpdateTurfModal = ({
                   disabled={loading}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
                   placeholder="Enter turf name"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="description"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Description *
-                </label>
-                <textarea
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) =>
-                    handleInputChange("description", e.target.value)
-                  }
-                  required
-                  disabled={loading}
-                  rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                  placeholder="Describe your turf..."
                 />
               </div>
 
@@ -541,98 +404,24 @@ const UpdateTurfModal = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="latitude"
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                  >
-                    Latitude *
-                  </label>
-                  <input
-                    type="text"
-                    id="latitude"
-                    value={formData.latitude}
-                    onChange={(e) =>
-                      handleInputChange("latitude", e.target.value)
-                    }
-                    required
-                    disabled={loading}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                    placeholder="19.076090"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="longitude"
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                  >
-                    Longitude *
-                  </label>
-                  <input
-                    type="text"
-                    id="longitude"
-                    value={formData.longitude}
-                    onChange={(e) =>
-                      handleInputChange("longitude", e.target.value)
-                    }
-                    required
-                    disabled={loading}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                    placeholder="72.877426"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Contact Information */}
-          <div className="bg-gray-50 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Contact Information
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label
-                  htmlFor="phone"
+                  htmlFor="description"
                   className="block text-sm font-medium text-gray-700 mb-1"
                 >
-                  Phone Number *
+                  Description *
                 </label>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                  <input
-                    type="text"
-                    id="phone"
-                    value={formData.phone}
-                    onChange={(e) => handleInputChange("phone", e.target.value)}
-                    required
-                    disabled={loading}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                    placeholder="+919876543210"
-                  />
-                </div>
-              </div>
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Email Address *
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                  <input
-                    type="email"
-                    id="email"
-                    value={formData.email}
-                    onChange={(e) => handleInputChange("email", e.target.value)}
-                    required
-                    disabled={loading}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                    placeholder="contact@example.com"
-                  />
-                </div>
+                <textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) =>
+                    handleInputChange("description", e.target.value)
+                  }
+                  required
+                  disabled={loading}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
+                  placeholder="Enter turf description"
+                />
               </div>
             </div>
           </div>
@@ -696,9 +485,9 @@ const UpdateTurfModal = ({
           </div>
 
           {/* Operating Hours */}
-          <div className="bg-gray-50 rounded-lg p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4 p-1">
-              Overall Operating Hours
+          <div className="bg-gray-50 rounded-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              Operating Hours
             </h3>
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -706,23 +495,24 @@ const UpdateTurfModal = ({
                   htmlFor="operatingStartTime"
                   className="block text-sm font-medium text-gray-700 mb-1"
                 >
-                  Start Time *
+                  Start Time (24h format) *
                 </label>
                 <div className="relative">
                   <Clock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                   <input
-                    type="time"
+                    type="number"
                     id="operatingStartTime"
-                    value={minutesToTime(formData.operatingStartTime)}
+                    value={formData.operatingStartTime}
                     onChange={(e) =>
                       handleInputChange(
                         "operatingStartTime",
-                        timeToMinutes(e.target.value)
+                        Number(e.target.value)
                       )
                     }
                     required
                     disabled={loading}
                     className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
+                    placeholder="0"
                   />
                 </div>
               </div>
@@ -731,137 +521,27 @@ const UpdateTurfModal = ({
                   htmlFor="operatingEndTime"
                   className="block text-sm font-medium text-gray-700 mb-1"
                 >
-                  End Time *
+                  End Time (24h format) *
                 </label>
                 <div className="relative">
                   <Clock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                   <input
-                    type="time"
+                    type="number"
                     id="operatingEndTime"
-                    value={minutesToTime(formData.operatingEndTime)}
+                    value={formData.operatingEndTime}
                     onChange={(e) =>
                       handleInputChange(
                         "operatingEndTime",
-                        timeToMinutes(e.target.value)
+                        Number(e.target.value)
                       )
                     }
                     required
                     disabled={loading}
                     className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
+                    placeholder="24"
                   />
                 </div>
               </div>
-            </div>
-          </div>
-
-          {/* Pricing Shifts */}
-          <div className="bg-gray-50 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Pricing Shifts
-            </h3>
-            <div className="space-y-4">
-              {formData.pricingShifts.map((shift, index) => (
-                <div
-                  key={shift.shiftName}
-                  className="border border-gray-200 rounded-md p-4 bg-white"
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="text-md font-semibold text-gray-800 capitalize">
-                      {shift.shiftName}
-                    </h4>
-                    <div className="flex items-center space-x-2">
-                      <input
-                        type="checkbox"
-                        id={`shift-active-${shift.shiftName}`}
-                        checked={shift.isActive}
-                        onChange={(e) =>
-                          handlePricingShiftChange(
-                            index,
-                            "isActive",
-                            e.target.checked
-                          )
-                        }
-                        disabled={loading}
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                      />
-                      <label
-                        htmlFor={`shift-active-${shift.shiftName}`}
-                        className="text-sm font-medium text-gray-700"
-                      >
-                        Active
-                      </label>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Start Time
-                      </label>
-                      <div className="relative">
-                        <Clock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                        <input
-                          type="time"
-                          value={minutesToTime(shift.startTime)}
-                          onChange={(e) =>
-                            handlePricingShiftChange(
-                              index,
-                              "startTime",
-                              timeToMinutes(e.target.value)
-                            )
-                          }
-                          disabled={!shift.isActive || loading}
-                          className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        End Time
-                      </label>
-                      <div className="relative">
-                        <Clock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                        <input
-                          type="time"
-                          value={minutesToTime(shift.endTime)}
-                          onChange={(e) =>
-                            handlePricingShiftChange(
-                              index,
-                              "endTime",
-                              timeToMinutes(e.target.value)
-                            )
-                          }
-                          disabled={!shift.isActive || loading}
-                          className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Price Per Slot
-                      </label>
-                      <div className="relative">
-                        <span className="absolute left-3 top-3 h-4 w-4 text-gray-400">
-                          $
-                        </span>
-                        <input
-                          type="text"
-                          value={shift.pricePerSlot}
-                          onChange={(e) =>
-                            handlePricingShiftChange(
-                              index,
-                              "pricePerSlot",
-                              e.target.value
-                            )
-                          }
-                          disabled={!shift.isActive || loading}
-                          className="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                          placeholder="e.g., 200.0"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
 
@@ -922,53 +602,8 @@ const UpdateTurfModal = ({
             </div>
           </div>
 
-          {/* Status Settings */}
-          <div className="bg-gray-50 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Status Settings
-            </h3>
-            <div className="space-y-4">
-              <div className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  id="isActive"
-                  checked={formData.isActive}
-                  onChange={(e) =>
-                    handleInputChange("isActive", e.target.checked)
-                  }
-                  disabled={loading}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                />
-                <label
-                  htmlFor="isActive"
-                  className="text-sm font-medium text-gray-700"
-                >
-                  Active (Available for booking)
-                </label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  id="isVerified"
-                  checked={formData.isVerified}
-                  onChange={(e) =>
-                    handleInputChange("isVerified", e.target.checked)
-                  }
-                  disabled={loading}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                />
-                <label
-                  htmlFor="isVerified"
-                  className="text-sm font-medium text-gray-700"
-                >
-                  Verified
-                </label>
-              </div>
-            </div>
-          </div>
-
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-6 border-t border-gray-200">
+          <div className="flex gap-3 pt-4 border-t border-gray-200">
             <button
               type="button"
               onClick={handleClose}
@@ -980,7 +615,7 @@ const UpdateTurfModal = ({
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+              className="flex-1 px-4 py-2 bg-[#00796B] text-white rounded-md hover:bg-[#00695C] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
             >
               {loading ? (
                 <>

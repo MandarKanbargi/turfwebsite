@@ -141,22 +141,22 @@ const MyBookings = () => {
     navigate(`/booking-details/${booking.id}`, { state: booking });
   };
 
-  const getSportIcon = (sport: string) => {
-    switch (sport.toLowerCase()) {
-      case "football":
-        return "⚽";
-      case "cricket":
-        return "🏏";
-      case "basketball":
-        return "🏀";
-      case "badminton":
-        return "🏸";
-      case "tennis":
-        return "🎾";
-      default:
-        return "🏃";
-    }
-  };
+  // const getSportIcon = (sport: string) => {
+  //   switch (sport.toLowerCase()) {
+  //     case "football":
+  //       return "⚽";
+  //     case "cricket":
+  //       return "🏏";
+  //     case "basketball":
+  //       return "🏀";
+  //     case "badminton":
+  //       return "🏸";
+  //     case "tennis":
+  //       return "🎾";
+  //     default:
+  //       return "🏃";
+  //   }
+  // };
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);

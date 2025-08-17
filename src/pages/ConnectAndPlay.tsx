@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { ArrowLeft, Home, Calendar, Users, User } from "lucide-react";
+import { ArrowLeft, Home, Calendar, Users, User, Phone } from "lucide-react";
 
 interface BookingData {
   turfId: string;
@@ -23,6 +23,7 @@ interface BookingData {
   description: string;
   socialLinks: any;
   partOfDay: string;
+  phone: number;
 }
 
 interface Player {
@@ -133,9 +134,12 @@ const ConnectAndPlay = () => {
       {/* Booking Details Card */}
       <div className="px-3 py-2">
         <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200 mb-4">
-          <h3 className="font-semibold text-gray-800 mb-3">
-            Your Booking Details
-          </h3>
+          <div className="flex items-center space-x-25">
+            <h3 className="font-semibold text-gray-800 mb-3">
+              Your Booking Details
+            </h3>
+            <Phone className="w-5 h-5 text-green-400 " />
+          </div>
           <div className="space-y-2 text-sm">
             <div className="flex items-center space-x-2">
               <Home className="w-4 h-4 text-gray-500" />

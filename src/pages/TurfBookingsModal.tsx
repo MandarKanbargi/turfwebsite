@@ -5,7 +5,6 @@ import {
   Clock,
   User,
   Phone,
-  DollarSign,
   CheckCircle,
   AlertCircle,
   Loader2,
@@ -56,9 +55,8 @@ const TurfBookingsModal: React.FC<TurfBookingsModalProps> = ({
     setError(null);
 
     try {
-      const token = localStorage.getItem("token");
       const response = await fetch(
-        `https://temp-backend-production-5e2e.up.railway.app/api/v1/turfs/${turfId}/bookings`,
+        `https://play-arena-app-production.up.railway.app/v1/turfs/${turfId}/bookings`,
         {
           method: "GET",
           headers: {
